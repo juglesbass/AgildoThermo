@@ -69,7 +69,9 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtCore import QTimer, Qt, QSettings, QPoint, QRect
 
-VERSAO_APP = "16.6"
+VERSAO_APP = "16.7"
+AUTOSTART_NOME = "agildothermo.desktop"
+AUTOSTART_ATRASO_SEG = 3
 ESTILO_DIALOG = """
     QDialog { background-color: #1a1a1a; color: #eee; font-size: 13px; }
     QGroupBox {
@@ -145,6 +147,64 @@ def criar_fonte_valor_bandeja(tamanho: int) -> QFont:
 
 
 PREFIXOS_REDE_IGNORAR = ("lo", "docker", "veth", "br-", "virbr", "tun", "wg", "zt")
+
+
+def _caminho_autostart_usuario() -> str:
+    return os.path.expanduser(f"~/.config/autostart/{AUTOSTART_NOME}")
+
+
+def _caminho_exec_autostart() -> str:
+    """Caminho absoluto: evita abrir copia antiga se 'agildothermo' no PATH for outro."""
+    bin_aur = "/usr/bin/agildothermo"
+    if os.path.isfile(bin_aur) and os.access(bin_aur, os.X_OK):
+        return bin_aur
+    script = os.path.realpath(__file__)
+    if script.startswith("/usr/lib/agildothermo"):
+        return bin_aur
+    return f"python3 {script}"
+
+
+def autostart_ficheiro_existe() -> bool:
+    return os.path.isfile(_caminho_autostart_usuario())
+
+
+def autostart_preferencia(settings: QSettings) -> bool:
+    if settings.contains("autostart"):
+        return settings.value("autostart", False, type=bool)
+    return autostart_ficheiro_existe()
+
+
+def aplicar_autostart(ativo: bool) -> None:
+    caminho = _caminho_autostart_usuario()
+    if not ativo:
+        if os.path.isfile(caminho):
+            os.remove(caminho)
+        return
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    exec_cmd = _caminho_exec_autostart()
+    conteudo = (
+        "[Desktop Entry]\n"
+        "Type=Application\n"
+        "Name=Agildo Thermo\n"
+        "Comment=Monitor na bandeja (CPU, GPU, RAM, disco, rede)\n"
+        f"Exec={exec_cmd}\n"
+        "Icon=agildothermo\n"
+        "Terminal=false\n"
+        "Categories=Utility;System;\n"
+        "StartupNotify=false\n"
+        "Hidden=false\n"
+        "NoDisplay=true\n"
+        "X-GNOME-Autostart-enabled=true\n"
+        f"X-GNOME-Autostart-Delay={AUTOSTART_ATRASO_SEG}\n"
+    )
+    with open(caminho, "w", encoding="utf-8") as f:
+        f.write(conteudo)
+
+
+def sincronizar_autostart(settings: QSettings) -> None:
+    """Actualiza .desktop do utilizador (ex.: corrigir Exec antigo)."""
+    if autostart_preferencia(settings):
+        aplicar_autostart(True)
 
 
 def migrar_settings_antigas(novas: QSettings) -> None:
@@ -432,7 +492,7 @@ class ConfigDialog(QDialog):
         super().__init__()
         self.app_parent = app_parent
         self.setWindowTitle(f"Agildo Thermo V{VERSAO_APP}")
-        self.setFixedSize(480, 520)
+        self.setFixedSize(480, 545)
         self.setStyleSheet(ESTILO_DIALOG)
 
         raiz = QVBoxLayout(self)
@@ -535,6 +595,12 @@ class ConfigDialog(QDialog):
         self.chk_cheats_sudo = QCheckBox("Cheats com kdesu/pkexec")
         self.chk_cheats_sudo.setChecked(app_parent.cheats_com_sudo)
         g_extra.addWidget(self.chk_cheats_sudo, 1, 2, 1, 2)
+        self.chk_autostart = QCheckBox("Iniciar com o sistema")
+        self.chk_autostart.setChecked(autostart_preferencia(app_parent.settings))
+        self.chk_autostart.setToolTip(
+            f"Ao iniciar sessao KDE/Plasma.\nComando: {_caminho_exec_autostart()}"
+        )
+        g_extra.addWidget(self.chk_autostart, 2, 0, 1, 4)
         gp_extra.setLayout(g_extra)
         raiz.addWidget(gp_extra)
 
@@ -608,6 +674,11 @@ class ConfigDialog(QDialog):
 
         self.app_parent.timer.setInterval(self.spin.value())
         self.app_parent.settings.setValue("intervalo", self.spin.value())
+
+        autostart_on = self.chk_autostart.isChecked()
+        self.app_parent.settings.setValue("autostart", autostart_on)
+        aplicar_autostart(autostart_on)
+
         self.app_parent.aplicar_visibilidade()
         self.app_parent.atualizar_tudo()
         self.close()
@@ -625,6 +696,7 @@ class AgildoThermoV16(QApplication):
 
         self.settings = QSettings("AgildoSoft", "ThermoV16")
         migrar_settings_antigas(self.settings)
+        sincronizar_autostart(self.settings)
 
         self._cpu_percent_inicial = True
         self.cheats_com_sudo = self.settings.value("cheats_com_sudo", False, type=bool)
