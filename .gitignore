@@ -1,0 +1,14 @@
+build/
+data/icons/hicolor/16x16/
+data/icons/hicolor/22x22/
+data/icons/hicolor/24x24/
+data/icons/hicolor/32x32/
+data/icons/hicolor/48x48/
+data/icons/hicolor/64x64/
+data/icons/hicolor/128x128/
+data/icons/hicolor/256x256/
+data/pixmaps/*.png
+.cache/
+*.user
+*.autosave
+CMakeLists.txt.user

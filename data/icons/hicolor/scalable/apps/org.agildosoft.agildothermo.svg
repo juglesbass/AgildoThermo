@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="fundo" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1a1028"/>
+      <stop offset="100%" stop-color="#0d2838"/>
+    </linearGradient>
+    <linearGradient id="merc" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="55%" stop-color="#bd00ff"/>
+      <stop offset="100%" stop-color="#ff6b6b"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#fundo)" stroke="#bd00ff" stroke-width="8"/>
+  <!-- Termometro -->
+  <rect x="228" y="100" width="56" height="280" rx="28" fill="#252530" stroke="#555" stroke-width="4"/>
+  <rect x="244" y="200" width="24" height="160" rx="12" fill="url(#merc)"/>
+  <circle cx="256" cy="400" r="52" fill="#252530" stroke="#555" stroke-width="4"/>
+  <circle cx="256" cy="400" r="36" fill="url(#merc)"/>
+  <!-- Ondas calor -->
+  <path d="M120 180 Q150 150 180 180 T240 180" fill="none" stroke="#00e5ff" stroke-width="8" stroke-linecap="round" opacity="0.6"/>
+  <path d="M272 140 Q302 110 332 140 T392 140" fill="none" stroke="#bd00ff" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+</svg>
