@@ -3,9 +3,9 @@
 
 pkgname=agildothermo
 _githubuser=juglesbass
-_repo=AgildoThermoCpp
+_repo=AgildoThermo
 
-pkgver=1.0.0
+pkgver=2.0.0
 pkgrel=1
 
 pkgdesc="Monitor na bandeja: CPU, GPU, RAM, disco e rede (C++/Qt6, nativo Wayland)"
